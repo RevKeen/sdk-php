@@ -1,4 +1,4 @@
-# # Payment
+# Payment
 
 ## Properties
 
@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **invoice_id** | **string** | Associated invoice ID | [optional]
 **customer_id** | **string** | Customer ID | [optional]
 **status** | **string** | Payment status. pending: Processing. authorized: Funds reserved. captured/succeeded: Funds collected. failed: Payment failed. voided: Canceled before capture. refunded/partially_refunded: Returned to customer. |
+**attribution** | [**\RevKeen\Model\CheckoutSessionAttribution**](CheckoutSessionAttribution.md) |  | [optional]
 **currency** | **string** | Three-letter ISO currency code |
 **amount** | **int** | Payment amount in cents |
 **amount_captured** | **int** | Amount captured in cents (for auth-capture flow) | [optional]

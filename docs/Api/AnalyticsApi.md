@@ -1,24 +1,23 @@
 # RevKeen\AnalyticsApi
 
-Revenue analytics including MRR summaries, time-series data, accounts receivable aging, days sales outstanding (DSO), and customer lifetime value (LTV). Use these endpoints to build dashboards and financial reports.  **Required Scopes:** - &#x60;analytics:read&#x60; - Access analytics endpoints
+Revenue analytics including MRR summaries, time-series data, accounts receivable aging, days sales outstanding (DSO), and customer lifetime value (LTV), plus a campaign report (visits, sales and revenue per campaign). The campaign report is available to API keys. Every other endpoint here is dashboard-only and not available to API keys.  **Required Scopes:** - &#x60;analytics:read&#x60; - Access analytics endpoints
 
-All URIs are relative to https://staging-api.revkeen.com/v2, except if the operation defines another base path.
+All URIs are relative to https://api.revkeen.com/v2, except if the operation defines another base path.
 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
-| [**analyticsRevenueMrrSummary()**](AnalyticsApi.md#analyticsRevenueMrrSummary) | **GET** /analytics/revenue/mrr-summary | MRR Summary |
-| [**analyticsRevenueTimeSeries()**](AnalyticsApi.md#analyticsRevenueTimeSeries) | **GET** /analytics/revenue/time-series | Revenue Time Series |
+| [**analyticsCampaignsReport()**](AnalyticsApi.md#analyticsCampaignsReport) | **GET** /analytics/campaigns | Campaign report |
 
 
-## `analyticsRevenueMrrSummary()`
+## `analyticsCampaignsReport()`
 
 ```php
-analyticsRevenueMrrSummary($as_of_date): \RevKeen\Model\AnalyticsRevenueMrrSummary200Response
+analyticsCampaignsReport($from, $to): \RevKeen\Model\CampaignReport
 ```
 
-MRR Summary
+Campaign report
 
-Get Monthly Recurring Revenue metrics and growth  ---  **Related endpoints**  - `GET /analytics/revenue/time-series` — Revenue Time Series - `GET /analytics/invoices/ar-aging` — A/R Aging Report - `GET /analytics/collections/dso` — Days Sales Outstanding - `GET /analytics/customers/ltv` — Customer LTV - `GET /analytics/customers/{customerId}` — Customer Analytics - `GET /analytics/payment-links/conversion` — Payment Link Conversion - `GET /analytics/checkout/funnel` — Checkout Funnel Analytics - `GET /analytics/checkout/abandonment/summary` — Abandonment Alert Summary
+Visits, sales and revenue for each campaign, identified by the `utm_source`, `utm_medium` and `utm_campaign` of your links. Visits are dated by when the link was opened, sales by when the order was paid. A renewal counts towards the campaign of the sale that started the subscription.  **Required scope:** `analytics:read`  ---  **Common errors**  - `400 invalid_request` — malformed payload or failed validation. - `401 authentication_error` — missing, invalid, expired, or revoked credential. Codes: `authentication_failed`, `invalid_api_key`, `expired_api_key`, `api_key_revoked`, `session_invalid`, `merchant_required`. Carries a `WWW-Authenticate: Bearer` challenge. - `403 authorization_error` — the caller is identified but the action is denied. Codes include `insufficient_permissions`, `ip_not_allowed`, `merchant_mismatch`, and `origin_not_allowed`.
 
 ### Example
 
@@ -45,13 +44,14 @@ $apiInstance = new RevKeen\Api\AnalyticsApi(
     new GuzzleHttp\Client(),
     $config
 );
-$as_of_date = 2024-01-31T23:59:59Z; // \DateTime | Calculate MRR as of this date (ISO 8601)
+$from = 2026-11-01T00:00:00Z; // \DateTime | Start of the range (RFC 3339 date-time). Defaults to 30 days before `to`. The range may be at most 367 days.
+$to = 2026-11-30T23:59:59Z; // \DateTime | End of the range, inclusive (RFC 3339 date-time). Defaults to now.
 
 try {
-    $result = $apiInstance->analyticsRevenueMrrSummary($as_of_date);
+    $result = $apiInstance->analyticsCampaignsReport($from, $to);
     print_r($result);
 } catch (Exception $e) {
-    echo 'Exception when calling AnalyticsApi->analyticsRevenueMrrSummary: ', $e->getMessage(), PHP_EOL;
+    echo 'Exception when calling AnalyticsApi->analyticsCampaignsReport: ', $e->getMessage(), PHP_EOL;
 }
 ```
 
@@ -59,83 +59,12 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **as_of_date** | **\DateTime**| Calculate MRR as of this date (ISO 8601) | [optional] |
+| **from** | **\DateTime**| Start of the range (RFC 3339 date-time). Defaults to 30 days before &#x60;to&#x60;. The range may be at most 367 days. | [optional] |
+| **to** | **\DateTime**| End of the range, inclusive (RFC 3339 date-time). Defaults to now. | [optional] |
 
 ### Return type
 
-[**\RevKeen\Model\AnalyticsRevenueMrrSummary200Response**](../Model/AnalyticsRevenueMrrSummary200Response.md)
-
-### Authorization
-
-[apiKey](../../README.md#apiKey), [oauth2](../../README.md#oauth2), [oauth2](../../README.md#oauth2)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: `application/json`
-
-[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
-[[Back to Model list]](../../README.md#models)
-[[Back to README]](../../README.md)
-
-## `analyticsRevenueTimeSeries()`
-
-```php
-analyticsRevenueTimeSeries($start_date, $end_date, $granularity): \RevKeen\Model\AnalyticsRevenueTimeSeries200Response
-```
-
-Revenue Time Series
-
-Get revenue data over time with configurable granularity  ---  **Related endpoints**  - `GET /analytics/revenue/mrr-summary` — MRR Summary - `GET /analytics/invoices/ar-aging` — A/R Aging Report - `GET /analytics/collections/dso` — Days Sales Outstanding - `GET /analytics/customers/ltv` — Customer LTV - `GET /analytics/customers/{customerId}` — Customer Analytics - `GET /analytics/payment-links/conversion` — Payment Link Conversion - `GET /analytics/checkout/funnel` — Checkout Funnel Analytics - `GET /analytics/checkout/abandonment/summary` — Abandonment Alert Summary
-
-### Example
-
-```php
-<?php
-require_once(__DIR__ . '/vendor/autoload.php');
-
-
-// Configure API key authorization: apiKey
-$config = RevKeen\Configuration::getDefaultConfiguration()->setApiKey('x-api-key', 'YOUR_API_KEY');
-// Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-// $config = RevKeen\Configuration::getDefaultConfiguration()->setApiKeyPrefix('x-api-key', 'Bearer');
-
-// Configure OAuth2 access token for authorization: oauth2
-$config = RevKeen\Configuration::getDefaultConfiguration()->setAccessToken('YOUR_ACCESS_TOKEN');
-
-// Configure OAuth2 access token for authorization: oauth2
-$config = RevKeen\Configuration::getDefaultConfiguration()->setAccessToken('YOUR_ACCESS_TOKEN');
-
-
-$apiInstance = new RevKeen\Api\AnalyticsApi(
-    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
-    // This is optional, `GuzzleHttp\Client` will be used as default.
-    new GuzzleHttp\Client(),
-    $config
-);
-$start_date = 2024-01-01T00:00:00Z; // \DateTime | Start date (ISO 8601)
-$end_date = 2024-12-31T23:59:59Z; // \DateTime | End date (ISO 8601)
-$granularity = 'month'; // string | Time granularity for data points
-
-try {
-    $result = $apiInstance->analyticsRevenueTimeSeries($start_date, $end_date, $granularity);
-    print_r($result);
-} catch (Exception $e) {
-    echo 'Exception when calling AnalyticsApi->analyticsRevenueTimeSeries: ', $e->getMessage(), PHP_EOL;
-}
-```
-
-### Parameters
-
-| Name | Type | Description  | Notes |
-| ------------- | ------------- | ------------- | ------------- |
-| **start_date** | **\DateTime**| Start date (ISO 8601) | |
-| **end_date** | **\DateTime**| End date (ISO 8601) | |
-| **granularity** | **string**| Time granularity for data points | [optional] [default to &#39;month&#39;] |
-
-### Return type
-
-[**\RevKeen\Model\AnalyticsRevenueTimeSeries200Response**](../Model/AnalyticsRevenueTimeSeries200Response.md)
+[**\RevKeen\Model\CampaignReport**](../Model/CampaignReport.md)
 
 ### Authorization
 
